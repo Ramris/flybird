@@ -136,6 +136,15 @@ const groupNames = [...groups.keys()].sort();
 
 const newGroups = [];
 
+// 延迟测试参数
+const testConfig = {
+  url: "https://www.gstatic.com/generate_204",
+  interval: 300,
+  tolerance: 50,
+  timeout: 5000,
+  lazy: true
+};
+
 // 用于存放节点数量少于5个的节点
 const miscProxies = [];
 
@@ -152,7 +161,7 @@ for (const groupName of groupNames) {
   }
 }
 
-// 总策略组
+// 总策略组：手动选择
 const masterProxies = [
   ...normalGroups
 ];
@@ -170,21 +179,23 @@ newGroups.push({
   proxies: masterProxies
 });
 
-// 生成正常独立策略组
+// 生成正常独立策略组：自动测速
 for (const groupName of normalGroups) {
   newGroups.push({
     name: groupName,
-    type: "select",
-    proxies: groups.get(groupName)
+    type: "url-test",
+    proxies: groups.get(groupName),
+    ...testConfig
   });
 }
 
-// 生成杂项策略组
+// 生成杂项策略组：自动测速
 if (miscProxies.length > 0) {
   newGroups.push({
     name: miscName,
-    type: "select",
-    proxies: miscProxies
+    type: "url-test",
+    proxies: miscProxies,
+    ...testConfig
   });
 }
 
